@@ -5,9 +5,9 @@
 **▶ 遊ぶ:https://damei1230.github.io/kachi-awase-game/**
 
 
-![タイトル画面](c:\Users\PC_User\Pictures\Screenshots\スクリーンショット 2026-12-15 194058.
-png)
-![プレイ画面](c:\Users\PC_User\Pictures\Screenshots\スクリーンショット 2026-12-15 195855.png)
+[タイトル画面]<img = "c:\Users\PC_User\Pictures\Screenshots\スクリーンショット 2026-12-15 194058.
+png">
+[プレイ画面]<img "c:\Users\PC_User\Pictures\Screenshots\スクリーンショット 2026-12-15 195855.png">
 
 
 ## 遊び方
