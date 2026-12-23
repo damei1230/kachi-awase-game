@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>価値合わせゲーム</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎯%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="ヒントの言葉から、ダイヤルの正解の位置を当てるパーティーゲーム。1台でも、オンラインでも遊べます。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <link href="./style.css" rel="stylesheet">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+<main>
+  <section data-screen="title">
+    <div class="screen-head">
+      <h1>価値合わせゲーム</h1>
+      <p class="lead">ヒントの言葉から、<br>ダイヤルの正解の位置を当てよう</p>
+    </div>
+
+    <div class="dial-slot">
+      <figure class="dial">
+        <svg id="dial" viewBox="0 0 400 220" role="img" aria-label="半円のダイヤル。針はドラッグで動かせます">
+          <!-- 土台の半円 -->
+          <path d="M30 200 A170 170 0 0 1 370 200 Z" fill="#eef3f1"/>
+          <!-- 点数ゾーン(JSで描く) -->
+          <g id="zones"></g>
+          <!-- 針 -->
+          <g id="needle">
+            <line x1="200" y1="200" x2="200" y2="48" stroke="#12303f" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <circle cx="200" cy="200" r="16" fill="#12303f"/>
+          <circle cx="200" cy="200" r="5" fill="#eef3f1"/>
+          <!-- 台座 -->
+          <rect x="20" y="200" width="360" height="14" rx="7" fill="#1f4a5e"/>
+        </svg>
+        <div class="ends"><span class="cold">冷たい</span><span class="hot">熱い</span></div>
+        <p class="hint">ダイヤルをさわって、針を動かしてみよう</p>
+      </figure>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="start">1台であそぶ</button>
+      <button class="secondary" id="rules">ルールを見る</button>
+      <button class="secondary" id="online">オンラインであそぶ</button>
+    </div>
+  </section>
+
+  <section data-screen="setup" hidden>
+    <h2 class="screen-title">ゲームの設定</h2>
+
+    <fieldset class="field">
+      <legend>モード</legend>
+      <div class="modes">
+        <button type="button" class="mode" data-mode="coop" aria-pressed="true">
+          <strong>協力型</strong><span>みんなで合計点をのばす</span>
+        </button>
+        <button type="button" class="mode" data-mode="team" aria-pressed="false">
+          <strong>チーム対戦</strong><span>2チームで点を競う</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <span class="label">参加者</span>
+      <div id="groups"></div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="rounds">ラウンド数</label>
+      <select id="rounds"></select>
+    </div>
+
+    <p id="setupError" class="error" role="alert"></p>
+    <div class="actions">
+      <button class="primary" id="setupStart">はじめる</button>
+      <button class="secondary" id="setupBack">もどる</button>
+    </div>
+  </section>
+
+  <section data-screen="play" hidden>
+    <div class="screen-head play">
+      <div class="play-top">
+        <button type="button" class="quit" id="quitBtn">← タイトルへ</button>
+      </div>
+      <div class="play-head">
+        <span id="playRound"></span>
+        <span id="playScores"></span>
+      </div>
+    </div>
+    <div class="dial-slot"></div>
+    <div class="ends"><span class="cold" id="playLeft"></span><span class="hot" id="playRight"></span></div>
+
+    <div id="spinWrap" class="spin" hidden>
+      <div class="wheel-box"><div id="wheel"></div></div>
+    </div>
+
+    <p id="playMessage" class="message" aria-live="polite"></p>
+
+    <div id="topicTools" class="topic-tools" hidden>
+      <button type="button" class="secondary" id="shuffleTopic">お題を変える</button>
+      <details id="customTopic">
+        <summary>自分たちでお題を決める</summary>
+        <div class="custom-row">
+          <input type="text" id="customLeft" maxlength="10" placeholder="左端の言葉">
+          <input type="text" id="customRight" maxlength="10" placeholder="右端の言葉">
+        </div>
+        <p id="customError" class="error"></p>
+        <button type="button" class="secondary" id="customApply">このお題にする</button>
+      </details>
+    </div>
+
+    <div class="actions"><button class="primary" id="playAction"></button></div>
+  </section>
+
+  <section data-screen="result" hidden>
+    <h2 class="screen-title" id="resultTitle"></h2>
+    <p id="resultDetail" class="message"></p>
+    <div class="actions">
+      <button class="primary" id="resultAgain">同じ設定でもう一度</button>
+      <button class="secondary" id="resultToTitle">タイトルへ</button>
+    </div>
+  </section>
+
+  <section data-screen="online" hidden>
+    <h2 class="screen-title">オンラインであそぶ</h2>
+
+    <div class="field">
+      <button class="secondary" id="rejoin" hidden style="width: 100%; margin-bottom: 24px;"></button>
+      <label class="label" for="onlineName">あなたの名前</label>
+      <input type="text" id="onlineName" maxlength="10" placeholder="名前を入力">
+    </div>
+
+    <div class="actions" style="margin: 0 0 24px;">
+      <button class="primary" id="createRoom">部屋を作る</button>
+    </div>
+
+    <div class="field">
+      <label class="label" for="roomCode">部屋の番号で参加する</label>
+      <div class="row">
+        <input type="text" id="roomCode" inputmode="numeric" maxlength="6" placeholder="6桁の番号" autocomplete="off">
+        <button type="button" class="secondary" id="joinRoom">参加</button>
+      </div>
+    </div>
+
+    <p id="onlineError" class="error" role="alert"></p>
+    <div class="actions"><button class="secondary" id="onlineBack">もどる</button></div>
+  </section>
+
+  <section data-screen="lobby" hidden>
+    <p class="label">部屋の番号</p>
+    <p class="room-code" id="lobbyCode"></p>
+    <p class="hint">この番号を友達に伝えて、入ってもらいましょう</p>
+    <p id="lobbyNotice" class="notice" role="alert"></p>
+    <ul id="memberList" class="members"></ul>
+    <p id="lobbyNote" class="notice"></p>
+    <div id="hostControls" hidden>
+      <div class="field">
+        <label class="label" for="lobbyMode">モード</label>
+        <select id="lobbyMode">
+          <option value="coop">協力型(2人以上)</option>
+          <option value="team">チーム対戦(4人以上)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="lobbyRounds">ラウンド数</label>
+        <select id="lobbyRounds">
+          <option value="4">4ラウンド</option>
+          <option value="6" selected>6ラウンド</option>
+          <option value="8">8ラウンド</option>
+          <option value="10">10ラウンド</option>
+        </select>
+      </div>
+      <p id="lobbyError" class="error" role="alert"></p>
+      <div class="actions" style="margin-bottom: 16px;">
+        <button class="primary" id="lobbyStart">ゲームを開始</button>
+      </div>
+    </div>
+    <p id="guestWait" class="notice" hidden>ホストがゲームを始めるのを待っています</p>
+    <div class="actions"><button class="secondary" id="lobbyLeave">部屋を出る</button></div>
+  </section>
+
+  <section data-screen="oplay" hidden>
+    <div class="screen-head play">
+      <div class="play-top">
+        <button type="button" class="quit" id="oQuitBtn">← 部屋を出る</button>
+      </div>
+      <div class="play-head">
+        <span id="oRound"></span>
+        <span id="oScores"></span>
+      </div>
+    </div>
+    <div class="dial-slot"></div>
+    <div class="ends"><span class="cold" id="oLeft"></span><span class="hot" id="oRight"></span></div>
+
+    <div id="oSpinWrap" class="spin" hidden>
+      <div class="wheel-box"><div id="oWheel"></div></div>
+    </div>
+
+    <p id="oMessage" class="message" aria-live="polite"></p>
+
+    <div id="oTopicTools" class="topic-tools" hidden>
+      <button type="button" class="secondary" id="oShuffle">お題を変える</button>
+      <details id="oCustomTopic">
+        <summary>自分たちでお題を決める</summary>
+        <div class="custom-row">
+          <input type="text" id="oCustomLeft" maxlength="10" placeholder="左端の言葉">
+          <input type="text" id="oCustomRight" maxlength="10" placeholder="右端の言葉">
+        </div>
+        <p id="oCustomError" class="error"></p>
+        <button type="button" class="secondary" id="oCustomApply">このお題にする</button>
+      </details>
+    </div>
+
+    <div class="actions"><button class="primary" id="oAction" hidden></button></div>
+  </section>
+</main>
+
+<dialog id="rulesDialog">
+  <h2>あそびかた</h2>
+  <ol>
+    <li>出題者だけが、ダイヤルの正解の位置を見る</li>
+    <li>2つの言葉の間で、その位置を表すヒントを1つだけ出す</li>
+    <li>ほかのみんなで相談して、針を合わせる</li>
+    <li>正解に近いほど高得点(いちばん近いと4点)</li>
+  </ol>
+  <button id="closeRules">とじる</button>
+</dialog>
+
+<dialog id="quitDialog">
+  <h2>タイトルに戻りますか?</h2>
+  <p>ゲームの途中の得点は、保存されずに消えます。</p>
+  <div class="dialog-actions">
+    <button type="button" class="cancel" id="quitCancel" autofocus>キャンセル</button>
+    <button type="button" class="ok" id="quitOk">OK</button>
+  </div>
+</dialog>
+<dialog id="oQuitDialog">
+  <h2>部屋を出ますか?</h2>
+  <p id="oQuitText"></p>
+  <div class="dialog-actions">
+    <button type="button" class="cancel" id="oQuitCancel" autofocus>キャンセル</button>
+    <button type="button" class="ok" id="oQuitOk">OK</button>
+  </div>
+</dialog>
+</body>
+</html>
