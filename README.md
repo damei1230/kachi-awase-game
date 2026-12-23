@@ -4,8 +4,7 @@
 
 **▶ 遊ぶ:https://damei1230.github.io/kachi-awase-game/**
 
-![タイトル画面](screenshots/title.png)
-![プレイ画面](screenshots/play.png)
+<img src="screenshots/title.png" width="240"> <img src="screenshots/play.png" width="240">
 
 
 ## 遊び方
